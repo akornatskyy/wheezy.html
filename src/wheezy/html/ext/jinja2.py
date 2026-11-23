@@ -23,7 +23,7 @@ class Jinja2Preprocessor(Preprocessor):
             )
         if variable_end_string:
             pattern = pattern.replace("\\}\\}", re.escape(variable_end_string))
-        super(Jinja2Preprocessor, self).__init__(pattern)
+        super().__init__(pattern)
 
         attrs = [
             "EXPRESSION",
@@ -134,7 +134,7 @@ value="{{ key%(expr_filter)s }}"%(class)s\
 
 class WidgetExtension(Extension):
     def __init__(self, environment):
-        super(WidgetExtension, self).__init__(environment)
+        super().__init__(environment)
         self.preprocessor = Jinja2Preprocessor(
             variable_start_string=environment.variable_start_string,
             variable_end_string=environment.variable_end_string,
@@ -146,7 +146,7 @@ class WidgetExtension(Extension):
 
 class WhitespaceExtension(Extension):
     def __init__(self, environment):
-        super(WhitespaceExtension, self).__init__(environment)
+        super().__init__(environment)
         block_start_string = environment.block_start_string
         block_end_string = environment.block_end_string
         self.preprocessor = WhitespacePreprocessor(
@@ -202,7 +202,7 @@ class InlineExtension(Extension):
         self.preprocessor = InlinePreprocessor(RE_INLINE, searchpath, strategy)
 
     def __call__(self, environment):  # pragma: nocover
-        super(InlineExtension, self).__init__(environment)
+        super().__init__(environment)
         return self
 
     def preprocess(self, source, name, filename=None):

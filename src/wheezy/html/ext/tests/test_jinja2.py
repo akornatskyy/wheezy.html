@@ -142,5 +142,5 @@ try:
 
 except ImportError:  # pragma: nocover
 
-    def assert_jinja2_equal(text, expected, **kwargs):  # noqa
+    def assert_jinja2_equal(text, expected, **kwargs):
         pass

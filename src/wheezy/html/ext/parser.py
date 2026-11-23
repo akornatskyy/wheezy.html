@@ -8,10 +8,11 @@ RE_KWARGS = re.compile(
 )
 RE_STR_VALUE = re.compile(r'^[\'"](?P<value>.+)[\'"]$')
 RE_INT_VALUE = re.compile(r"^(?P<value>(\d+))$")
-RE_FUNCTIONS = re.compile(r"\.(%s)\(" % "|".join(known_functions))
+RE_FUNCTIONS = re.compile(r"\.({})\(".format("|".join(known_functions)))
 RE_FUNCTION = re.compile(
-    r"(?P<context>.+?)\.(?P<name>%s)\((?P<args>(|.+))\)"
-    % "|".join(known_functions)
+    r"(?P<context>.+?)\.(?P<name>{})\((?P<args>(|.+))\)".format(
+        "|".join(known_functions)
+    )
 )
 
 
@@ -52,7 +53,7 @@ ignore: value.strftime('%m-%d-%y'))")
     context = m.group("context")
     name = m.group("name")
     args = m.group("args") or "None"
-    return context, "%s_value(%s, %s)" % (name, context, args)
+    return context, f"{name}_value({context}, {args})"
 
 
 def parse_kwargs(text):

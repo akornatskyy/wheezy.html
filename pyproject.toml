@@ -70,3 +70,9 @@ addopts = "--import-mode=importlib"
 [tool.coverage.run]
 source = ["src/wheezy/html"]
 omit = ["*/test_*.py", "*/tests/*"]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "N", "C90", "UP"]

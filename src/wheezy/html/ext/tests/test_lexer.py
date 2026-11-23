@@ -425,14 +425,14 @@ class PreprocessorWidgetsTestCase(unittest.TestCase):
         """ == self.p.warning("model", 'class="x", cursor="auto"', "|f")
 
 
-class PreprocessorMixin(object):
+class PreprocessorMixin:
     """Test the ``Preprocessor``."""
 
     from operator import itemgetter
 
     WHITE_SPACE_PATTERNS = ["%(w)s"]
 
-    class Dummy(object):
+    class Dummy:
         pass
 
     scm = sorted(
@@ -485,7 +485,7 @@ class PreprocessorMixin(object):
         self.e["username"] = "Error"
         self.render(
             self.LABEL,
-            '<label for="username" class="error">' "<i>*</i>Username:</label>",
+            '<label for="username" class="error"><i>*</i>Username:</label>',
         )
 
     def test_emptybox(self):
@@ -504,8 +504,7 @@ class PreprocessorMixin(object):
         self.e["amount"] = "Error"
         self.render(
             self.EMPTYBOX,
-            '<input id="amount" name="amount" type="text"'
-            ' class="error x" />',
+            '<input id="amount" name="amount" type="text" class="error x" />',
         )
 
     def test_textbox(self):

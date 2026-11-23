@@ -9,7 +9,7 @@ from wheezy.html.ext.lexer import (
 
 class MakoPreprocessor(Preprocessor):
     def __init__(self, skip_imports=False):
-        super(MakoPreprocessor, self).__init__(
+        super().__init__(
             r"\$\{((?P<expr>.+?)\."
             r"(?P<widget>%(widgets)s){1}\((?P<params>.*?)\)\s*?"
             r"(?P<expr_filter>(\|\s*[\w,\s]+?|)))\}"

@@ -82,5 +82,5 @@ try:
 
 except ImportError:  # pragma: nocover
 
-    def assert_mako_equal(text, expected, **kwargs):  # noqa
+    def assert_mako_equal(text, expected, **kwargs):
         pass

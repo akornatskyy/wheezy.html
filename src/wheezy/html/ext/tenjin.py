@@ -9,7 +9,7 @@ from wheezy.html.ext.lexer import (
 
 class TenjinPreprocessor(Preprocessor):
     def __init__(self):
-        super(TenjinPreprocessor, self).__init__(
+        super().__init__(
             r"(?P<expr_filter>[#\$])\{((?P<expr>.+?)\."
             r"(?P<widget>%(widgets)s){1}"
             r"\((?P<params>.*?)\)\s*)\}"

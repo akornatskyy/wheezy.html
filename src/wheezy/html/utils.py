@@ -23,9 +23,8 @@ def escape_html(s):
         )
     except AttributeError:
         raise TypeError(
-            "expected string or unicode object, "
-            "%s found" % s.__class__.__name__
-        )
+            f"expected string or unicode object, {s.__class__.__name__} found"
+        ) from None
 
 
 escape_html_native = escape_html

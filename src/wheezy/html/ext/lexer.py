@@ -11,7 +11,7 @@ from wheezy.html.ext.parser import (
 from wheezy.html.utils import html_id
 
 
-class Preprocessor(object):
+class Preprocessor:
     """Generic widget preprocessor."""
 
     CHECKBOX = None
@@ -92,7 +92,7 @@ class Preprocessor(object):
         if kwargs:
             return " " + " ".join(
                 [
-                    '%s="%s"' % (k, self.expression(kwargs[k]))
+                    f'{k}="{self.expression(kwargs[k])}"'
                     for k in sorted(kwargs.keys())
                 ]
             )
@@ -316,7 +316,7 @@ class Preprocessor(object):
         }
 
 
-class WhitespacePreprocessor(object):
+class WhitespacePreprocessor:
     """Whitespace preprocessor."""
 
     def __init__(self, rules, ignore_rules=None):
@@ -332,8 +332,7 @@ class WhitespacePreprocessor(object):
                     result.append(self.cleanup(text[start : m.start()]))
                     result.append(m.group())
                     start = m.end()
-                else:
-                    result.append(self.cleanup(text[start:]))
+                result.append(self.cleanup(text[start:]))
                 text = "".join(result)
             return text
         else:
@@ -345,7 +344,7 @@ class WhitespacePreprocessor(object):
         return text
 
 
-class InlinePreprocessor(object):
+class InlinePreprocessor:
     """Inline preprocessor"""
 
     def __init__(self, pattern, directories, strategy=None):
@@ -373,10 +372,10 @@ class InlinePreprocessor(object):
         for d in self.directories:
             abspath = os.path.abspath(os.path.join(d, path))
             if os.path.exists(abspath) and os.path.isfile(abspath):
-                f = open(abspath, "r")
+                f = open(abspath)
                 try:
                     return f.read()
                 finally:
                     f.close()
-        warn('InlinePreprocessor: "%s" not found.' % path)
+        warn(f'InlinePreprocessor: "{path}" not found.', stacklevel=2)
         return ""

@@ -9,7 +9,7 @@ from wheezy.html.ext.lexer import (
 
 class WheezyPreprocessor(Preprocessor):
     def __init__(self):
-        super(WheezyPreprocessor, self).__init__(
+        super().__init__(
             r"@((?P<expr>.+?)\."
             r"(?P<widget>%(widgets)s){1}\((?P<params>.*?)\)\s*?"
             r"(?P<expr_filter>((?<!!)!\w+(!\w+)*|)))(?=\s|$)"
@@ -112,7 +112,7 @@ value="@key%(expr_filter)s"%(class)s\\
 """
 
 
-class WidgetExtension(object):
+class WidgetExtension:
     preprocessors = [WheezyPreprocessor()]
 
 
@@ -135,7 +135,7 @@ def whitespace_postprocessor(tokens):
             tokens[i] = (lineno, token, value)
 
 
-class WhitespaceExtension(object):
+class WhitespaceExtension:
     preprocessors = [
         WhitespacePreprocessor(
             rules=[(re.compile(r"\s+$", re.MULTILINE), r"")]
@@ -148,7 +148,7 @@ class WhitespaceExtension(object):
 RE_INLINE = re.compile(r'@inline\(("|\')(?P<path>.+?)\1\)', re.MULTILINE)
 
 
-class InlineExtension(object):
+class InlineExtension:
     """Inline preprocessor. Rewrite @inline("...") tag with
     file content. If fallback is ``True`` rewrite to
     @include("...") tag.
