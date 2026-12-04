@@ -5,13 +5,14 @@ import string
 import sys
 import time
 
-from wheezy.html.utils import escape_html_native as escape_html_replace
-
+# utils.escape_html silently falls back to the pure-python version, which
+# would benchmark it against itself, so import the C extension directly.
 try:
-    from wheezy.html.utils import escape_html
-except ImportError:
-    print("WARNING: using html.escape as placeholder for escape_html")
-    escape_html = html.escape
+    from wheezy.html.boost import escape_html
+except ImportError:  # e.g. PyPy: C extension is not built
+    escape_html = None
+
+from wheezy.html.utils import escape_html_native as escape_html_replace
 
 
 def make_unicode(size, escape_ratio=0.01, unicode_ratio=0.2):
@@ -71,16 +72,16 @@ def run_suite(size, escape_ratio, unicode_ratio, loops):
     )
     data = make_unicode(size, escape_ratio, unicode_ratio)
 
-    if size < 100_000:
-        assert escape_html(data) == html.escape(data)
+    # html.escape also escapes "'" (absent from the data), so compare
+    # against the pure-python implementation on every size.
+    if escape_html:
+        assert escape_html(data) == escape_html_replace(data)
+        report("html_escape", bench(escape_html, data, loops), data)
 
-    opt_times = bench(escape_html, data, loops)
-    replace_times = bench(escape_html_replace, data, loops)
-    std_times = bench(html.escape, data, loops)
-
-    report("html_escape", opt_times, data)
-    report("html_escape_replace", replace_times, data)
-    report("html.escape", std_times, data)
+    report(
+        "html_escape_replace", bench(escape_html_replace, data, loops), data
+    )
+    report("html.escape", bench(html.escape, data, loops), data)
 
 
 def main():

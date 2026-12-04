@@ -6,7 +6,7 @@ def escape_html(s):
     to an empty string. Raises TypeError is `s` is not a string
     or unicode object.
 
-    >>> html_escape(None)
+    >>> escape_html(None)
     ''
 
     >>> escape_html('&<>"\\'')
