@@ -84,6 +84,21 @@ class WheezyWhitespaceExtensionTestCase(unittest.TestCase):
         assert tokens[0][2] == '<script>\n  const name = "'
         assert tokens[2][2] == '"\n  alert(name)\n</script><p></p>'
 
+    def test_multiple_scripts_with_template_expression(self):
+        from wheezy.html.ext.template import WhitespaceExtension
+
+        tokens = [
+            (1, "markup", "<script>\r\n const a = 1\n\r</script>"),
+            (2, "var", "value"),
+            (3, "markup", "<script>\n const b = 2\n</script><div> </div>"),
+        ]
+
+        WhitespaceExtension.postprocessors[0](tokens)
+
+        assert "\n const a = 1\n" in tokens[0][2]
+        assert "\n const b = 2\n" in tokens[2][2]
+        assert "<div></div>" in tokens[2][2]
+
     def test_preserve_whitespace(self):
         # single space is preserved at the beginning of line
         assert " x" == self.preprocess(" x")
@@ -93,6 +108,64 @@ class WheezyWhitespaceExtensionTestCase(unittest.TestCase):
         assert "b  \\" == self.preprocess("  b  \\\n  ")
         assert "a \\\nb" == self.preprocess("  a \\\n  b  ")
         assert "a \\\nb" == self.preprocess("a\n  b")
+
+    def test_preserve_tag_case_insensitive(self):
+        text = "<PRE>\n  x\n</Pre>"
+        assert self.preprocess(text) == text
+
+    def test_preserve_nested_tags(self):
+        text = "<pre><code>\n  a\n</code>\n  b\n</pre>"
+        assert self.preprocess(text) == text
+
+    def test_similar_tag_names_not_preserved(self):
+        assert "<prefix></prefix><p></p>" == self.preprocess(
+            "<prefix>  </prefix>  <p> </p>"
+        )
+
+    def test_closing_tag_with_space(self):
+        assert "<script>\n  a\n</script ><p></p>" == self.preprocess(
+            "<script>\n  a\n</script >  <p> </p>"
+        )
+
+    def test_unclosed_tags_preserve_rest(self):
+        for text in ("<pre>\n  a\n  b", "<script>\n  a\n  b"):
+            assert self.preprocess(text) == text
+
+    def test_stray_closing_tag(self):
+        assert "</pre><p></p>" == self.preprocess("</pre>  <p> </p>")
+
+    def test_preserved_tag_with_attributes(self):
+        text = '<pre\n class="x">\n  a\n</pre>'
+        assert self.preprocess(text) == text
+
+    def test_crlf(self):
+        assert "a\\\n b" == self.preprocess("a\r\n b")
+        assert ">\\\na" == self.preprocess("  >\r\n  a")
+
+    def test_blank_input(self):
+        assert "" == self.preprocess("")
+        assert "" == self.preprocess("\n\n  ")
+
+    def test_adjacent_scripts(self):
+        text = "<script>\n a\n</script><div> </div><script>\n b\n</script>"
+        assert self.preprocess(text) == text.replace("> </", "></")
+
+    def test_directive_before_script(self):
+        text = "@if x:\n<script>\n a\n</script>"
+        assert self.preprocess(text) == "@if x:\\\n<script>\n a\n</script>"
+
+    def test_preserve_state_across_tokens(self):
+        from wheezy.html.ext.template import whitespace_postprocessor
+
+        tokens = [
+            (1, "markup", "<pre>\n  a"),
+            (2, "var", "x"),
+            (3, "markup", "  b\n</pre>  <p> </p>"),
+            (4, "markup", "  <p> </p>"),
+        ]
+        whitespace_postprocessor(tokens)
+        assert tokens[2][2] == "  b\n</pre><p></p>"
+        assert tokens[3][2] == "<p></p>"
 
     def test_postprocessor(self):
         from wheezy.html.ext.template import whitespace_postprocessor
