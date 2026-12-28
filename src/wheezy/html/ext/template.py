@@ -116,29 +116,54 @@ class WidgetExtension:
     preprocessors = [WheezyPreprocessor()]
 
 
-whitespace_preprocessor = WhitespacePreprocessor(
+RE_PRESERVE_TAG = re.compile(
+    r"(</?(?:pre|code|script))(?=[\s>])", re.IGNORECASE
+)
+# Leave '<' in the preceding chunk so '$' won't strip the newline
+# between a template directive and the opening script tag.
+RE_SCRIPT = re.compile(
+    r"(?<=<)script(?=[\s>]).*?</script\s*>", re.IGNORECASE | re.DOTALL
+)
+
+_whitespace = WhitespacePreprocessor(
     rules=[
         (re.compile(r"^ [ \t]+", re.MULTILINE), r""),
         (re.compile(r">\s+<", re.MULTILINE), r"><"),
         (re.compile(r"(?<![>\\])\n(?=\w)", re.MULTILINE), r" \\\n"),
         (re.compile(r"\s*(?<!\\)\n", re.MULTILINE), r"\\\n"),
     ],
-    ignore_rules=[re.compile(r"<(pre|code).*?>.*?</\1>", re.DOTALL)],
 )
 
 
+def whitespace_preprocessor(text, **kwargs):
+    tokens = [(1, "markup", text)]
+    whitespace_postprocessor(tokens)
+    return tokens[0][2]
+
+
 def whitespace_postprocessor(tokens):
-    for i in range(len(tokens)):
-        lineno, token, value = tokens[i]
-        if token == "markup":
-            value = whitespace_preprocessor(value)
-            tokens[i] = (lineno, token, value)
+    # A template expression can split a script across markup tokens.
+    closing_tag = None
+    for i, (lineno, token, value) in enumerate(tokens):
+        if token != "markup":
+            continue
+        parts = RE_PRESERVE_TAG.split(value)
+        for j, part in enumerate(parts):
+            if j % 2:
+                if part.lower() == closing_tag:
+                    closing_tag = None
+                elif closing_tag is None and not part.startswith("</"):
+                    closing_tag = "</" + part[1:].lower()
+            elif closing_tag is None:
+                parts[j] = _whitespace(part)
+        tokens[i] = (lineno, token, "".join(parts))
 
 
 class WhitespaceExtension:
     preprocessors = [
         WhitespacePreprocessor(
-            rules=[(re.compile(r"\s+$", re.MULTILINE), r"")]
+            rules=[(re.compile(r"\s+$", re.MULTILINE), r"")],
+            ignore_rules=[RE_SCRIPT],
         )
     ]
 

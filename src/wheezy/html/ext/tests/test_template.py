@@ -55,6 +55,35 @@ class WheezyWhitespaceExtensionTestCase(unittest.TestCase):
         )
         assert "<pre>\n </pre>" == self.preprocess("  <pre> \n </pre> ")
 
+    def test_preserve_script_whitespace(self):
+        script = (
+            "<script>\n"
+            "  const dialog = document.querySelector('dialog')\n"
+            "  if (dialog) dialog.show()\n"
+            "</script>"
+        )
+        module = '<SCRIPT type="module">\n  console.log(`a\n\nb`)\n</SCRIPT>'
+        text = f"  {script}<div>  </div>{module}  "
+        assert self.preprocess(text) == f"{script}<div></div>{module}"
+
+    def test_script_in_pre(self):
+        text = "<pre>\n  before\n<script>run()</script>\n  after\n</pre>"
+        assert self.preprocess(text) == text
+
+    def test_script_with_expression(self):
+        from wheezy.html.ext.template import WhitespaceExtension
+
+        text = '@require(name)\n<script>\n  const name = "@name"\n</script>'
+        assert WhitespaceExtension.preprocessors[0](text) == text
+        tokens = [
+            (2, "markup", '<script>\n  const name = "'),
+            (3, "var", "name"),
+            (3, "markup", '"\n  alert(name)\n</script><p>  </p>'),
+        ]
+        WhitespaceExtension.postprocessors[0](tokens)
+        assert tokens[0][2] == '<script>\n  const name = "'
+        assert tokens[2][2] == '"\n  alert(name)\n</script><p></p>'
+
     def test_preserve_whitespace(self):
         # single space is preserved at the beginning of line
         assert " x" == self.preprocess(" x")
